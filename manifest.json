@@ -1,0 +1,19 @@
+{
+  "name": "FieldPulse — Multi-Crop Farm Tracker",
+  "short_name": "FieldPulse",
+  "description": "Offline-first multi-crop progress, fertigation, scouting, and farm ledger PWA.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4f6f3",
+  "theme_color": "#14532d",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%2314532d'/%3E%3Cpath d='M256 390V210' stroke='%23bbf7d0' stroke-width='28' stroke-linecap='round'/%3E%3Cpath d='M256 260c-78 0-124-46-124-116 72 0 124 44 124 116z' fill='%234ade80'/%3E%3Cpath d='M256 215c78 0 124-46 124-116-72 0-124 44-124 116z' fill='%2386efac'/%3E%3Cpath d='M152 390h208' stroke='%23fef08a' stroke-width='24' stroke-linecap='round'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
