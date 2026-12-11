@@ -1,0 +1,2441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="FieldPulse" />
+  <meta name="theme-color" content="#14532d" />
+  <title>FieldPulse — Farm & Crop Tracker</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link id="apple-touch-icon" rel="apple-touch-icon" href="" />
+  <style>
+    :root {
+      --bg: #f3f6f2;
+      --surface: #ffffff;
+      --surface-alt: #f8faf8;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #dce4dc;
+      --primary: #14532d;
+      --primary-light: #166534;
+      --primary-soft: #dcfce7;
+      --primary-text: #14532d;
+      --amber-bg: #fef3c7;
+      --amber-text: #92400e;
+      --red-bg: #fee2e2;
+      --red-text: #991b1b;
+      --blue-bg: #e0f2fe;
+      --blue-text: #075985;
+      --shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+      --safe-top: env(safe-area-inset-top, 12px);
+      --safe-bottom: env(safe-area-inset-bottom, 12px);
+    }
+
+    body.dark {
+      --bg: #0b120e;
+      --surface: #141f18;
+      --surface-alt: #1b2920;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #26382d;
+      --primary: #15803d;
+      --primary-light: #16a34a;
+      --primary-soft: #143622;
+      --primary-text: #86efac;
+      --amber-bg: #3b2608;
+      --amber-text: #fcd34d;
+      --red-bg: #3f1215;
+      --red-text: #fca5a5;
+      --blue-bg: #0c2d42;
+      --blue-text: #7dd3fc;
+      --shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: calc(84px + var(--safe-bottom));
+      line-height: 1.4;
+    }
+
+    /* Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--primary);
+      color: #ffffff;
+      padding: calc(var(--safe-top) + 10px) 16px 12px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 18px;
+      letter-spacing: -0.3px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .crop-selector-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .crop-select {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.96);
+      color: #0f172a;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 16px;
+      font-weight: 700;
+      min-width: 0;
+    }
+
+    .new-crop-btn {
+      background: #fef08a;
+      color: #14532d;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 14px;
+      font-weight: 800;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    /* Main container */
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 14px 14px 24px;
+    }
+
+    /* Install Banner */
+    .ios-banner {
+      background: var(--amber-bg);
+      color: var(--amber-text);
+      border: 1px solid rgba(217, 119, 6, 0.35);
+      border-radius: 12px;
+      padding: 11px 13px;
+      margin-bottom: 14px;
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 800;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Hero Clock */
+    .hero-card {
+      background: linear-gradient(135deg, #14532d 0%, #166534 100%);
+      color: #ffffff;
+      border: none;
+    }
+
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .das-badge {
+      background: rgba(255, 255, 255, 0.18);
+      padding: 6px 12px;
+      border-radius: 12px;
+      text-align: center;
+      min-width: 84px;
+    }
+
+    .das-num {
+      font-size: 24px;
+      font-weight: 900;
+      line-height: 1.1;
+    }
+
+    .das-lbl {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      opacity: 0.9;
+    }
+
+    .progress-track {
+      height: 10px;
+      background: rgba(255, 255, 255, 0.22);
+      border-radius: 99px;
+      overflow: hidden;
+      margin: 12px 0 8px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: #4ade80;
+      border-radius: 99px;
+      transition: width 0.3s ease;
+    }
+
+    .hero-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      opacity: 0.92;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .kpi-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      letter-spacing: 0.4px;
+    }
+
+    .kpi-val {
+      font-size: 20px;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Pills & Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 8px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .badge-green { background: var(--primary-soft); color: var(--primary-text); }
+    .badge-amber { background: var(--amber-bg); color: var(--amber-text); }
+    .badge-red { background: var(--red-bg); color: var(--red-text); }
+    .badge-blue { background: var(--blue-bg); color: var(--blue-text); }
+    .badge-gray { background: var(--surface-alt); color: var(--text-muted); border: 1px solid var(--border); }
+
+    /* Block Grid */
+    .block-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px;
+    }
+
+    .block-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px;
+      cursor: pointer;
+    }
+
+    .block-card:active {
+      transform: scale(0.99);
+    }
+
+    /* List Items */
+    .list-item {
+      border-bottom: 1px solid var(--border);
+      padding: 11px 0;
+    }
+
+    .list-item:last-child {
+      border-bottom: none;
+      padding-bottom: 2px;
+    }
+
+    .list-item:first-child {
+      padding-top: 2px;
+    }
+
+    .item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .item-title {
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .item-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .item-notes {
+      font-size: 13px;
+      margin-top: 5px;
+      color: var(--text);
+    }
+
+    /* Buttons */
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-outline {
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-danger {
+      background: var(--red-bg);
+      color: var(--red-text);
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Filter Chips */
+    .chip-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 8px;
+      scrollbar-width: none;
+    }
+
+    .chip-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip {
+      padding: 6px 12px;
+      border-radius: 99px;
+      font-size: 13px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    /* Floating Action Button */
+    .fab {
+      position: fixed;
+      right: 16px;
+      bottom: calc(74px + var(--safe-bottom));
+      z-index: 35;
+      background: #15803d;
+      color: #ffffff;
+      border: 2px solid #bbf7d0;
+      border-radius: 99px;
+      padding: 13px 18px;
+      font-size: 15px;
+      font-weight: 800;
+      box-shadow: 0 6px 18px rgba(20, 83, 45, 0.38);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 6px 4px calc(6px + var(--safe-bottom));
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 2px;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .nav-btn.active {
+      color: var(--primary-text);
+    }
+
+    .nav-dot {
+      position: absolute;
+      top: 2px;
+      right: 24%;
+      width: 8px;
+      height: 8px;
+      background: #dc2626;
+      border-radius: 50%;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.62);
+      z-index: 50;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      background: var(--surface);
+      color: var(--text);
+      width: 100%;
+      max-width: 680px;
+      max-height: 90vh;
+      overflow-y: auto;
+      border-radius: 20px 20px 0 0;
+      padding: 18px 16px calc(20px + var(--safe-bottom));
+      box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.25);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-title {
+      font-size: 17px;
+      font-weight: 800;
+      margin: 0;
+    }
+
+    /* Forms (16px prevents iOS Safari zoom) */
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      font-size: 16px;
+      padding: 10px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-family: inherit;
+    }
+
+    textarea {
+      min-height: 76px;
+      resize: vertical;
+    }
+
+    .block-checks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .block-check-pill {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .block-check-pill.selected {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .thumb-img {
+      width: 100%;
+      max-height: 180px;
+      object-fit: cover;
+      border-radius: 10px;
+      margin-top: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .hidden { display: none !important; }
+    .text-green { color: #16a34a; }
+    .text-red { color: #dc2626; }
+    .text-amber { color: #d97706; }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="app-header">
+    <div class="header-top">
+      <div class="brand">
+        <span>🌱 FieldPulse</span>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" onclick="toggleDarkMode()" title="Toggle Daylight / Dark Mode">🌓</button>
+        <button class="icon-btn" onclick="openSettingsModal()">⚙️ Backup & Settings</button>
+      </div>
+    </div>
+    <div class="crop-selector-row">
+      <select id="activeCropSelect" class="crop-select" onchange="switchCrop(this.value)"></select>
+      <button class="new-crop-btn" onclick="openNewCropModal()">+ Crop</button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="container">
+    <!-- iOS Standalone Safari Warning -->
+    <div id="iosInstallBanner" class="ios-banner hidden">
+      <div>
+        <strong>iPhone Storage Tip:</strong> Tap <strong>Share (↑) → Add to Home Screen</strong> and open from your Home Screen icon so iOS never clears your local farm logs after 7 days.
+      </div>
+      <button class="btn btn-sm btn-outline" onclick="dismissIosBanner()">Got it</button>
+    </div>
+
+    <!-- TAB 1: DASHBOARD -->
+    <section id="tab-dashboard">
+      <div id="heroContainer"></div>
+      <div id="financialKpiContainer" class="kpi-grid"></div>
+
+      <!-- Action Radar -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">🎯 Action Radar (Overdue & Next 7 Days)</h2>
+          <button class="btn btn-sm btn-outline" onclick="switchTab('roadmap')">Full Roadmap</button>
+        </div>
+        <div id="actionRadarList"></div>
+      </div>
+
+      <!-- Sub-Block Status -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">🗺️ Block / Zone Health</h2>
+          <span style="font-size:12px;color:var(--text-muted)">Tap block to update</span>
+        </div>
+        <div id="blockGrid" class="block-grid"></div>
+      </div>
+
+      <!-- Open Scouting Issues -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">🩺 Active Issues & Follow-Ups</h2>
+          <button class="btn btn-sm btn-outline" onclick="openIssueModal()">+ Issue</button>
+        </div>
+        <div id="dashboardIssuesList"></div>
+      </div>
+
+      <!-- Recent Logs -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">📋 Recent Field Activity</h2>
+          <button class="btn btn-sm btn-outline" onclick="switchTab('logs')">All Logs</button>
+        </div>
+        <div id="dashboardRecentLogs"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: ROADMAP & GEMINI BLUEPRINT IMPORTER -->
+    <section id="tab-roadmap" class="hidden">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">🤖 Gemini Blueprint & Stages</h2>
+          <div class="btn-row">
+            <button class="btn btn-sm btn-primary" onclick="openBlueprintModal()">📥 Import Gemini JSON</button>
+            <button class="btn btn-sm btn-outline" onclick="openStageModal()">+ Stage</button>
+          </div>
+        </div>
+        <div style="font-size:13px;color:var(--text-muted);margin-bottom:8px;">
+          Research any plant in Gemini, paste the generated JSON blueprint here, and save it to your reusable crop template library.
+        </div>
+        <div class="chip-row" id="roadmapFilterChips">
+          <button class="chip active" onclick="setRoadmapFilter('all', this)">All Stages</button>
+          <button class="chip" onclick="setRoadmapFilter('pending', this)">Pending</button>
+          <button class="chip" onclick="setRoadmapFilter('done', this)">Completed</button>
+          <button class="chip" onclick="setRoadmapFilter('critical', this)">Critical Only</button>
+        </div>
+        <div id="roadmapList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: FIELD LOGS (FERTIGATION, IRRIGATION, ACTIVITIES, HARVEST) -->
+    <section id="tab-logs" class="hidden">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">🚜 Field Activity & Fertigation Log</h2>
+          <button class="btn btn-sm btn-outline" onclick="exportActiveCropCSV()">⬇️ CSV</button>
+        </div>
+        <div class="form-row" style="margin-bottom:10px;">
+          <select id="logFilterBlock" onchange="renderLogs()">
+            <option value="ALL">All Blocks</option>
+          </select>
+          <select id="logFilterCat" onchange="renderLogs()">
+            <option value="ALL">All Categories</option>
+            <option value="Sowing">Sowing / Planting</option>
+            <option value="Irrigation">Irrigation</option>
+            <option value="Fertigation">Fertigation (Drip/Venturi)</option>
+            <option value="Fertilizer">Soil / Basal Fertilizer</option>
+            <option value="Spray">Foliar Spray / Protection</option>
+            <option value="Cultural">Thinning / Weeding / Cultural</option>
+            <option value="Labor">Labor & Machinery</option>
+            <option value="Harvest">Harvest & Post-Harvest</option>
+          </select>
+        </div>
+        <div id="fullLogsList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: SCOUTING & ISSUES -->
+    <section id="tab-issues" class="hidden">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">🔬 Disease, Pest & Crop Issues</h2>
+          <button class="btn btn-sm btn-primary" onclick="openIssueModal()">+ Report Issue</button>
+        </div>
+        <div class="chip-row">
+          <button class="chip active" onclick="setIssueFilter('ALL', this)">All</button>
+          <button class="chip" onclick="setIssueFilter('Open', this)">Open</button>
+          <button class="chip" onclick="setIssueFilter('Treated', this)">Treated</button>
+          <button class="chip" onclick="setIssueFilter('Resolved', this)">Resolved</button>
+        </div>
+        <div id="fullIssuesList"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Floating Quick Log Button -->
+  <button class="fab" onclick="openLogModal()">+ Quick Log</button>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" id="nav-dashboard" onclick="switchTab('dashboard')">
+      <span style="font-size:18px;">📊</span>
+      <span>Snapshot</span>
+    </button>
+    <button class="nav-btn" id="nav-roadmap" onclick="switchTab('roadmap')">
+      <span style="font-size:18px;">🗓️</span>
+      <span>Roadmap</span>
+    </button>
+    <button class="nav-btn" id="nav-logs" onclick="switchTab('logs')">
+      <span style="font-size:18px;">💧</span>
+      <span>Field Log</span>
+    </button>
+    <button class="nav-btn" id="nav-issues" onclick="switchTab('issues')">
+      <span style="font-size:18px;">🩺</span>
+      <span>Issues</span>
+      <span id="issueNavDot" class="nav-dot hidden"></span>
+    </button>
+  </nav>
+
+  <!-- MODAL: QUICK ACTIVITY / FERTIGATION / HARVEST LOG -->
+  <div id="logModal" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 class="modal-title" id="logModalTitle">Log Field Activity</h3>
+        <button class="btn btn-sm btn-outline" onclick="closeModal('logModal')">✕</button>
+      </div>
+      <form id="logForm" onsubmit="saveLogEntry(event)">
+        <input type="hidden" id="logEditId" />
+        <div class="form-row">
+          <div class="form-group">
+            <label>Date</label>
+            <input type="date" id="logDate" required />
+          </div>
+          <div class="form-group">
+            <label>Category</label>
+            <select id="logCategory" onchange="updateLogDynamicFields()" required>
+              <option value="Sowing">Sowing / Planting</option>
+              <option value="Irrigation">Irrigation</option>
+              <option value="Fertigation">Fertigation (Drip/Venturi)</option>
+              <option value="Fertilizer">Soil / Basal Fertilizer</option>
+              <option value="Spray">Foliar Spray / Protection</option>
+              <option value="Cultural">Thinning / Weeding / Cultural</option>
+              <option value="Labor">Labor & Machinery</option>
+              <option value="Harvest">Harvest & Post-Harvest</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Blocks / Zones Applied</label>
+          <div id="logBlockPills" class="block-checks"></div>
+        </div>
+
+        <div class="form-group">
+          <label>Activity / Input / Product Name</label>
+          <input type="text" id="logTitle" placeholder="e.g., Seed treatment & line sowing / 19:19:19 Drip" required />
+        </div>
+
+        <!-- Dynamic Input / Rate Calculator -->
+        <div id="logInputFields">
+          <div class="form-row">
+            <div class="form-group">
+              <label id="logQtyLabel">Quantity / Dose</label>
+              <input type="text" id="logQty" placeholder="e.g., 8 kg or 2 ml/L" />
+            </div>
+            <div class="form-group" id="logMethodWrap">
+              <label id="logExtraLabel">Method / Duration</label>
+              <input type="text" id="logExtra" placeholder="e.g., Light flood 2 hrs" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Dynamic Harvest Fields -->
+        <div id="logHarvestFields" class="hidden">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Net Yield (kg)</label>
+              <input type="number" step="0.1" id="logYieldKg" placeholder="0" oninput="calcHarvestRevenue()" />
+            </div>
+            <div class="form-group finance-field">
+              <label>Sale Rate (₹ / kg)</label>
+              <input type="number" step="0.1" id="logSaleRate" placeholder="0" oninput="calcHarvestRevenue()" />
+            </div>
+          </div>
+          <div class="form-group finance-field">
+            <label>Total Revenue (₹)</label>
+            <input type="number" step="1" id="logRevenue" placeholder="Auto-calculated or enter lump sum" />
+          </div>
+        </div>
+
+        <!-- Soil Moisture Quick Tag -->
+        <div class="form-row">
+          <div class="form-group">
+            <label>Soil Moisture Observed</label>
+            <select id="logMoisture">
+              <option value="">-- Optional --</option>
+              <option value="Dry">Dry</option>
+              <option value="Optimal">Optimal</option>
+              <option value="Wet">Wet</option>
+              <option value="Waterlogged">Waterlogged ⚠️</option>
+            </select>
+          </div>
+          <div class="form-group finance-field" id="logExpenseWrap">
+            <label>Expense Cost (₹)</label>
+            <input type="number" step="1" id="logCost" placeholder="0" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Field Notes / Observations</label>
+          <textarea id="logNotes" placeholder="Germination uniformity, weather, labor headcount, PHI days..."></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width:100%;">Save Activity Log</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: SCOUTING / DISEASE / ISSUE -->
+  <div id="issueModal" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 class="modal-title" id="issueModalTitle">Report Pest / Disease / Issue</h3>
+        <button class="btn btn-sm btn-outline" onclick="closeModal('issueModal')">✕</button>
+      </div>
+      <form id="issueForm" onsubmit="saveIssueEntry(event)">
+        <input type="hidden" id="issueEditId" />
+        <div class="form-row">
+          <div class="form-group">
+            <label>Date Observed</label>
+            <input type="date" id="issueDate" required />
+          </div>
+          <div class="form-group">
+            <label>Issue Type</label>
+            <select id="issueType" required>
+              <option value="Disease">Disease (Fungal / Viral / Bacterial)</option>
+              <option value="Pest">Insect / Pest</option>
+              <option value="Nutrient">Nutrient Deficiency</option>
+              <option value="Drainage">Waterlogging / Drainage</option>
+              <option value="Weed">Weed Pressure</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Severity</label>
+            <select id="issueSeverity">
+              <option value="Low">Low</option>
+              <option value="Medium" selected>Medium</option>
+              <option value="High">High (Urgent)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Status</label>
+            <select id="issueStatus">
+              <option value="Open">Open / Active</option>
+              <option value="Treated">Treated (Monitoring)</option>
+              <option value="Resolved">Resolved</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Affected Blocks</label>
+          <div id="issueBlockPills" class="block-checks"></div>
+        </div>
+
+        <div class="form-group">
+          <label>Issue Name & Symptoms</label>
+          <input type="text" id="issueTitle" placeholder="e.g., Phyllody symptoms on 4 plants / Leaf webber" required />
+        </div>
+
+        <div class="form-group">
+          <label>Remedy / Action Taken</label>
+          <textarea id="issueRemedy" placeholder="e.g., Rogued & destroyed infected plants; sprayed Neem oil 3 ml/L"></textarea>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Follow-Up Re-Check Date</label>
+            <input type="date" id="issueFollowUp" />
+          </div>
+          <div class="form-group finance-field">
+            <label>Treatment Cost (₹)</label>
+            <input type="number" step="1" id="issueCost" placeholder="0" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Field Photo (Auto-compressed locally)</label>
+          <input type="file" id="issuePhotoInput" accept="image/*" onchange="handleIssuePhoto(event)" />
+          <img id="issuePhotoPreview" class="thumb-img hidden" alt="Issue preview" />
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width:100%;">Save Issue & Remedy</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: BLOCK HEALTH UPDATE -->
+  <div id="blockModal" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 class="modal-title" id="blockModalTitle">Update Block Status</h3>
+        <button class="btn btn-sm btn-outline" onclick="closeModal('blockModal')">✕</button>
+      </div>
+      <form onsubmit="saveBlockStatus(event)">
+        <input type="hidden" id="editBlockId" />
+        <div class="form-row">
+          <div class="form-group">
+            <label>Germination / Stand %</label>
+            <input type="number" min="0" max="100" id="blockGerm" placeholder="e.g., 92" />
+          </div>
+          <div class="form-group">
+            <label>Crop Vigor</label>
+            <select id="blockVigor">
+              <option value="Good">Good (Healthy)</option>
+              <option value="Moderate">Moderate (Watch)</option>
+              <option value="Stressed">Stressed (Action Needed)</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Current Soil Moisture</label>
+          <select id="blockMoisture">
+            <option value="Optimal">Optimal</option>
+            <option value="Dry">Dry (Needs Irrigation)</option>
+            <option value="Wet">Wet</option>
+            <option value="Waterlogged">Waterlogged ⚠️</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Block Note</label>
+          <input type="text" id="blockNote" placeholder="e.g., Uniform emergence, drain clear" />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Save Block Status</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: STAGE EDITOR -->
+  <div id="stageModal" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 class="modal-title" id="stageModalTitle">Add / Edit Milestone Stage</h3>
+        <button class="btn btn-sm btn-outline" onclick="closeModal('stageModal')">✕</button>
+      </div>
+      <form onsubmit="saveStageEntry(event)">
+        <input type="hidden" id="stageEditId" />
+        <div class="form-row">
+          <div class="form-group">
+            <label>Start DAS (Day)</label>
+            <input type="number" id="stageDasStart" required />
+          </div>
+          <div class="form-group">
+            <label>End DAS (Day)</label>
+            <input type="number" id="stageDasEnd" required />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Growth Stage Name</label>
+            <input type="text" id="stageGroup" placeholder="e.g., Peak Flowering" required />
+          </div>
+          <div class="form-group">
+            <label>Category</label>
+            <select id="stageCat">
+              <option value="Sowing">Sowing</option>
+              <option value="Irrigation">Irrigation</option>
+              <option value="Fertigation">Fertigation</option>
+              <option value="Fertilizer">Fertilizer</option>
+              <option value="Spray">Spray</option>
+              <option value="Cultural">Cultural</option>
+              <option value="Harvest">Harvest</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Milestone Title</label>
+          <input type="text" id="stageTitle" placeholder="e.g., Critical Flowering Irrigation" required />
+        </div>
+        <div class="form-group">
+          <label>Agronomic Instructions / Watchpoints</label>
+          <textarea id="stageInstructions" placeholder="Exact dose, spacing, or cutoff instructions..."></textarea>
+        </div>
+        <div class="form-group">
+          <label style="display:flex;align-items:center;gap:8px;text-transform:none;font-size:14px;color:var(--text);">
+            <input type="checkbox" id="stageCritical" style="width:18px;height:18px;" />
+            Mark as Critical Milestone (High Priority)
+          </label>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Save Milestone</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: GEMINI BLUEPRINT IMPORTER -->
+  <div id="blueprintModal" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 class="modal-title">Import Gemini Crop Blueprint</h3>
+        <button class="btn btn-sm btn-outline" onclick="closeModal('blueprintModal')">✕</button>
+      </div>
+
+      <div class="card" style="background:var(--surface-alt);margin-bottom:12px;">
+        <div style="font-size:13px;font-weight:700;margin-bottom:6px;">Step 1: Generate Blueprint in Gemini</div>
+        <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">
+          Tap below to copy the structured prompt, paste it into Gemini with your crop name & variety, then copy Gemini's JSON response.
+        </div>
+        <button class="btn btn-sm btn-outline" onclick="copyGeminiPrompt()">📋 Copy Gemini Research Prompt</button>
+      </div>
+
+      <div class="form-group">
+        <label>Step 2: Paste Gemini JSON or Upload .json File</label>
+        <input type="file" accept=".json,application/json" onchange="loadBlueprintFile(event)" style="margin-bottom:8px;" />
+        <textarea id="blueprintJsonInput" style="min-height:130px;font-family:monospace;font-size:13px;" placeholder='{"crop":"Maize","variety":"DKC 9141","duration_days":105,"stages":[...]}'></textarea>
+      </div>
+
+      <div class="form-group">
+        <label>Apply Blueprint To:</label>
+        <select id="blueprintTargetMode">
+          <option value="replace">Replace Stages on Current Active Crop</option>
+          <option value="append">Append Stages to Current Active Crop</option>
+          <option value="library">Save to Template Library Only</option>
+        </select>
+      </div>
+
+      <button class="btn btn-primary" style="width:100%;" onclick="importBlueprintJson()">Validate & Import Blueprint</button>
+    </div>
+  </div>
+
+  <!-- MODAL: NEW CROP BATCH -->
+  <div id="newCropModal" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 class="modal-title">Start New Crop Batch</h3>
+        <button class="btn btn-sm btn-outline" onclick="closeModal('newCropModal')">✕</button>
+      </div>
+      <form onsubmit="createNewCrop(event)">
+        <div class="form-group">
+          <label>Load From Saved Blueprint Template</label>
+          <select id="newCropTemplate" onchange="prefillFromTemplate()"></select>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Crop Name</label>
+            <input type="text" id="newCropName" placeholder="e.g., Sesame" required />
+          </div>
+          <div class="form-group">
+            <label>Variety / Hybrid</label>
+            <input type="text" id="newCropVariety" placeholder="e.g., TMV 3" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Sowing / Planting Date</label>
+            <input type="date" id="newCropDate" required />
+          </div>
+          <div class="form-group">
+            <label>Total Area (Acres)</label>
+            <input type="number" step="0.1" id="newCropAcres" value="4" required />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Duration (Days)</label>
+            <input type="number" id="newCropDuration" value="85" required />
+          </div>
+          <div class="form-group">
+            <label>Number of Sub-Blocks</label>
+            <input type="number" min="1" max="12" id="newCropBlocks" value="4" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Irrigation Method</label>
+          <select id="newCropIrrigation">
+            <option value="Irrigated (Flood / Furrow)">Irrigated (Flood / Furrow)</option>
+            <option value="Drip + Venturi Fertigation">Drip + Venturi Fertigation</option>
+            <option value="Sprinkler">Sprinkler</option>
+            <option value="Rainfed">Rainfed</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Create Crop & Generate Schedule</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: SETTINGS & BACKUP -->
+  <div id="settingsModal" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 class="modal-title">Settings, Financials & Local Backup</h3>
+        <button class="btn btn-sm btn-outline" onclick="closeModal('settingsModal')">✕</button>
+      </div>
+
+      <div class="card" style="background:var(--surface-alt);">
+        <label style="display:flex;align-items:center;justify-content:space-between;text-transform:none;font-size:15px;color:var(--text);margin:0;">
+          <span><strong>Enable Financials</strong> (Expenses & Revenue ₹)</span>
+          <input type="checkbox" id="settingFinancials" onchange="toggleFinancialsSetting(this.checked)" style="width:22px;height:22px;" />
+        </label>
+      </div>
+
+      <div class="card">
+        <div class="card-title" style="margin-bottom:8px;">💾 Local Data Backup & Export</div>
+        <p style="font-size:13px;color:var(--text-muted);margin-top:0;">
+          All data stays 100% locally on your iPhone. Export a JSON backup weekly to your iPhone Files / iCloud Drive for safekeeping.
+        </p>
+        <div class="btn-row" style="margin-bottom:10px;">
+          <button class="btn btn-primary" onclick="exportFullBackupJSON()">⬇️ Full JSON Backup</button>
+          <button class="btn btn-outline" onclick="exportActiveCropCSV()">📊 Export Crop CSV</button>
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label>Restore From JSON Backup File</label>
+          <input type="file" accept=".json,application/json" onchange="importFullBackupJSON(event)" />
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title" style="margin-bottom:8px;">🗂️ Manage Current Crop Batch</div>
+        <div class="btn-row">
+          <button class="btn btn-outline" onclick="editCurrentCropDate()">📅 Change Sowing Date</button>
+          <button class="btn btn-danger" onclick="deleteCurrentCrop()">🗑️ Delete Active Crop</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       1. BUILT-IN AGRONOMIC TEMPLATES (SESAME, MAIZE, GROUNDNUT)
+       ========================================================================== */
+    const DEFAULT_TEMPLATES = [
+      {
+        id: 'tpl_sesame_85',
+        crop: 'Sesame',
+        variety: 'TMV 3 / Irrigated',
+        duration_days: 85,
+        stages: [
+          { das_start: 0, das_end: 0, stage: 'Sowing & Basal', category: 'Sowing', title: 'Seed Treatment & Line Sowing', instructions: 'Level beds to avoid stagnation. Treat seed with Trichoderma viride (4g/kg) OR carbendazim (not both). Mix seed 1:4 with dry sand, sow 2-3 cm deep, give immediate light irrigation.', critical: true },
+          { das_start: 1, das_end: 2, stage: 'Pre-Emergence', category: 'Spray', title: 'Optional Pre-Emergence Weed Control', instructions: 'Apply pre-emergence herbicide within 48 hrs of sowing if using chemical weed management on moist soil.', critical: false },
+          { das_start: 5, das_end: 7, stage: 'Emergence', category: 'Irrigation', title: 'Life Irrigation & Germination Check', instructions: 'Give light life irrigation. Ensure zero standing water (waterlogging kills young seedlings). Log germination % across all 4 blocks.', critical: true },
+          { das_start: 15, das_end: 20, stage: 'Early Vegetative', category: 'Cultural', title: '1st Thinning & Hand Weeding', instructions: 'Thin seedlings to 15 cm spacing and complete 1st weeding. Scout undersides of leaves for leaf webber and jassids.', critical: true },
+          { das_start: 25, das_end: 25, stage: 'Pre-Flowering', category: 'Irrigation', title: 'Critical Pre-Flowering Irrigation & Top Dress', instructions: 'Apply critical irrigation before flower initiation. Top-dress nitrogen/urea if planned and hoe lightly.', critical: true },
+          { das_start: 30, das_end: 35, stage: 'Branching', category: 'Cultural', title: '2nd Thinning (30 cm) & Final Weeding', instructions: 'Final thinning to ~30 cm spacing to encourage basal branching. Keep first 35 days strictly weed-free.', critical: true },
+          { das_start: 35, das_end: 45, stage: 'Peak Flowering', category: 'Irrigation', title: 'Flowering Irrigation & Phyllody Roguing', instructions: 'Maintain soil moisture during peak bloom. Check foliar boron/micronutrients. Immediately uproot and destroy any phyllody-infected plants.', critical: true },
+          { das_start: 50, das_end: 60, stage: 'Capsule Setting', category: 'Irrigation', title: 'Pod Filling Irrigation & Borer Scout', instructions: 'Give 1-2 light irrigations during capsule development. Scout closely for capsule borer and powdery mildew.', critical: false },
+          { das_start: 65, das_end: 65, stage: 'Maturation Cutoff', category: 'Irrigation', title: 'STOP IRRIGATION STRICTLY AT 65 DAS', instructions: 'Cut off irrigation completely at 65 DAS so seeds fill properly and capsules mature uniformly without root rot.', critical: true },
+          { das_start: 80, das_end: 88, stage: 'Harvest & Curing', category: 'Harvest', title: 'Harvest, Curing & Threshing', instructions: 'Harvest when ~25% bottom leaves shed and capsules turn yellow halfway up (before bottom capsules split). Stack/cure, thresh, and dry seed to 6-7% moisture.', critical: true }
+        ]
+      },
+      {
+        id: 'tpl_maize_105',
+        crop: 'Hybrid Maize',
+        variety: 'DKC 9141 / Irrigated',
+        duration_days: 105,
+        stages: [
+          { das_start: 0, das_end: 0, stage: 'Sowing & Basal', category: 'Sowing', title: 'Ridge Sowing & Basal NPK', instructions: 'Sow at 60x20 cm spacing (3-4 cm depth). Apply basal NPK + Zinc Sulphate (10 kg/acre).', critical: true },
+          { das_start: 4, das_end: 6, stage: 'Emergence', category: 'Irrigation', title: 'Life Irrigation & Gap Filling', instructions: 'Light irrigation for uniform emergence; gap-fill any missed hills by Day 7.', critical: true },
+          { das_start: 15, das_end: 20, stage: 'Knee-High (V5)', category: 'Spray', title: 'Fall Armyworm (FAW) Scouting & Weeding', instructions: 'Inspect whorls for FAW window-pane feeding; apply Emamectin Benzoate / Spinetoram if threshold crossed.', critical: true },
+          { das_start: 25, das_end: 30, stage: 'Vegetative (V8)', category: 'Fertigation', title: '1st Nitrogen Top-Dress / Fertigation', instructions: 'Apply 1st split of Nitrogen/Urea or drip fertigation + earthing up.', critical: true },
+          { das_start: 45, das_end: 50, stage: 'Tasseling', category: 'Irrigation', title: 'Critical Tasseling Irrigation & 2nd N Split', instructions: 'Moisture stress at tasseling cuts yield sharply. Apply final Nitrogen top-dress.', critical: true },
+          { das_start: 55, das_end: 65, stage: 'Silking & Pollination', category: 'Irrigation', title: 'Silking Moisture Maintenance', instructions: 'Keep root zone moist during silk emergence and kernel set.', critical: true },
+          { das_start: 75, das_end: 85, stage: 'Grain Filling (Dough)', category: 'Fertigation', title: 'Potash Boost & Moisture Check', instructions: 'Ensure adequate potassium and moisture during grain filling.', critical: false },
+          { das_start: 100, das_end: 108, stage: 'Harvest', category: 'Harvest', title: 'Cob Harvesting & Shelling', instructions: 'Harvest when husks turn dry brown and black layer forms at kernel base. Dry to <12% moisture.', critical: true }
+        ]
+      },
+      {
+        id: 'tpl_groundnut_105',
+        crop: 'Groundnut',
+        variety: 'TMV 7 / VRI 8',
+        duration_days: 105,
+        stages: [
+          { das_start: 0, das_end: 0, stage: 'Sowing & Basal', category: 'Sowing', title: 'Seed Treatment & Sowing', instructions: 'Treat kernels with Trichoderma / Rhizobium. Sow at 30x10 cm spacing.', critical: true },
+          { das_start: 5, das_end: 7, stage: 'Emergence', category: 'Irrigation', title: 'Life Irrigation', instructions: 'Light irrigation for uniform germination.', critical: true },
+          { das_start: 20, das_end: 25, stage: 'Flowering Start', category: 'Cultural', title: 'Weeding & Hoeing', instructions: 'Complete hand weeding before pegging begins.', critical: true },
+          { das_start: 35, das_end: 45, stage: 'Pegging & Gypsum', category: 'Fertilizer', title: 'Gypsum Application & Earthing Up', instructions: 'Apply Gypsum (160-200 kg/acre) around base and earth up firmly to aid pod development.', critical: true },
+          { das_start: 55, das_end: 75, stage: 'Pod Development', category: 'Irrigation', title: 'Critical Pod Filling Irrigations', instructions: 'Maintain friable soil moisture; scout for leaf miner and tikka leaf spot.', critical: true },
+          { das_start: 100, das_end: 105, stage: 'Harvest', category: 'Harvest', title: 'Pulling, Stripping & Drying', instructions: 'Harvest when inner shell turns dark and veins darken. Dry pods to <8% moisture.', critical: true }
+        ]
+      }
+    ];
+
+    /* ==========================================================================
+       2. INDEXEDDB + LOCALSTORAGE PERSISTENCE LAYER
+       ========================================================================== */
+    const DB_NAME = 'FieldPulseDB';
+    const DB_VERSION = 1;
+    const STORE_NAME = 'stateStore';
+    const STATE_KEY = 'fieldpulse_v1';
+
+    let appState = null;
+    let currentTab = 'dashboard';
+    let roadmapFilter = 'all';
+    let issueFilter = 'ALL';
+    let tempIssuePhotoBase64 = '';
+
+    function openIndexedDB() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) return reject('No IndexedDB');
+        const req = indexedDB.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) {
+            db.createObjectStore(STORE_NAME);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function loadStateFromDB() {
+      try {
+        const db = await openIndexedDB();
+        return await new Promise((resolve) => {
+          const tx = db.transaction(STORE_NAME, 'readonly');
+          const req = tx.objectStore(STORE_NAME).get(STATE_KEY);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => resolve(null);
+        });
+      } catch (e) {
+        const raw = localStorage.getItem(STATE_KEY);
+        return raw ? JSON.parse(raw) : null;
+      }
+    }
+
+    async function persistState() {
+      try {
+        const db = await openIndexedDB();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, 'readwrite');
+          tx.objectStore(STORE_NAME).put(appState, STATE_KEY);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      } catch (e) {
+        console.warn('IndexedDB save fallback to localStorage', e);
+      }
+      try {
+        // Light mirror without heavy base64 images
+        const lightCopy = JSON.parse(JSON.stringify(appState));
+        lightCopy.crops.forEach(c => c.issues.forEach(i => { if (i.photo && i.photo.length > 50000) i.photo = ''; }));
+        localStorage.setItem(STATE_KEY, JSON.stringify(lightCopy));
+      } catch (e) {}
+    }
+
+    function buildInitialSesameCrop() {
+      const tpl = DEFAULT_TEMPLATES[0];
+      return {
+        id: 'crop_sesame_dec2026',
+        name: 'Sesame (4 Acres)',
+        variety: 'TMV 3',
+        sowingDate: '2026-12-12',
+        acres: 4,
+        durationDays: 85,
+        irrigation: 'Irrigated (Flood / Furrow)',
+        blocks: [
+          { id: 'b1', name: 'Block 1', acres: 1, germ: '', vigor: 'Good', moisture: 'Optimal', note: 'Ready for sowing' },
+          { id: 'b2', name: 'Block 2', acres: 1, germ: '', vigor: 'Good', moisture: 'Optimal', note: 'Ready for sowing' },
+          { id: 'b3', name: 'Block 3', acres: 1, germ: '', vigor: 'Good', moisture: 'Optimal', note: 'Ready for sowing' },
+          { id: 'b4', name: 'Block 4', acres: 1, germ: '', vigor: 'Good', moisture: 'Optimal', note: 'Ready for sowing' }
+        ],
+        milestones: tpl.stages.map((s, idx) => ({
+          id: 'ms_' + (idx + 1),
+          das_start: s.das_start,
+          das_end: s.das_end,
+          stage: s.stage,
+          category: s.category,
+          title: s.title,
+          instructions: s.instructions,
+          critical: !!s.critical,
+          done: false,
+          actualDate: ''
+        })),
+        logs: [],
+        issues: []
+      };
+    }
+
+    /* ==========================================================================
+       3. DATE & UTILITY HELPERS (LOCAL TIMEZONE SAFE)
+       ========================================================================== */
+    function getTodayISO() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function parseLocalDate(isoStr) {
+      const [y, m, d] = isoStr.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function addDaysISO(isoStr, days) {
+      const d = parseLocalDate(isoStr);
+      d.setDate(d.getDate() + Number(days));
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function diffDays(fromISO, toISO) {
+      const a = parseLocalDate(fromISO);
+      const b = parseLocalDate(toISO);
+      return Math.round((b - a) / 86400000);
+    }
+
+    function formatShortDate(isoStr) {
+      if (!isoStr) return '';
+      const d = parseLocalDate(isoStr);
+      return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+    }
+
+    function formatCurrency(num) {
+      return '₹' + Math.round(Number(num || 0)).toLocaleString('en-IN');
+    }
+
+    function getActiveCrop() {
+      return appState.crops.find(c => c.id === appState.activeCropId) || appState.crops[0];
+    }
+
+    function esc(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    /* ==========================================================================
+       4. APP INITIALIZATION & PWA REGISTRATION
+       ========================================================================== */
+    async function initApp() {
+      generateAppleTouchIcon();
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+
+      const saved = await loadStateFromDB();
+      if (saved && saved.crops && saved.crops.length > 0) {
+        appState = saved;
+      } else {
+        const defaultCrop = buildInitialSesameCrop();
+        appState = {
+          version: 1,
+          darkMode: false,
+          enableFinancials: true,
+          dismissedIosBanner: false,
+          activeCropId: defaultCrop.id,
+          templates: DEFAULT_TEMPLATES,
+          crops: [defaultCrop]
+        };
+        await persistState();
+      }
+
+      if (appState.darkMode) document.body.classList.add('dark');
+      checkIosStandaloneBanner();
+      renderAll();
+    }
+
+    function generateAppleTouchIcon() {
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = 180;
+        canvas.height = 180;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#14532d';
+        ctx.fillRect(0, 0, 180, 180);
+        ctx.font = '96px serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('🌱', 90, 96);
+        document.getElementById('apple-touch-icon').href = canvas.toDataURL('image/png');
+      } catch (e) {}
+    }
+
+    function checkIosStandaloneBanner() {
+      const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+      const isStandalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+      if (isIos && !isStandalone && !appState.dismissedIosBanner) {
+        document.getElementById('iosInstallBanner').classList.remove('hidden');
+      }
+    }
+
+    function dismissIosBanner() {
+      appState.dismissedIosBanner = true;
+      document.getElementById('iosInstallBanner').classList.add('hidden');
+      persistState();
+    }
+
+    function toggleDarkMode() {
+      appState.darkMode = !appState.darkMode;
+      document.body.classList.toggle('dark', appState.darkMode);
+      persistState();
+    }
+
+    /* ==========================================================================
+       5. NAVIGATION & FULL RENDER ENGINE
+       ========================================================================== */
+    function switchTab(tab) {
+      currentTab = tab;
+      ['dashboard', 'roadmap', 'logs', 'issues'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
+        document.getElementById('nav-' + t).classList.toggle('active', t === tab);
+      });
+      renderAll();
+    }
+
+    function switchCrop(cropId) {
+      appState.activeCropId = cropId;
+      persistState();
+      renderAll();
+    }
+
+    function renderAll() {
+      renderCropSelector();
+      applyFinancialVisibility();
+      renderDashboard();
+      renderRoadmap();
+      renderLogs();
+      renderIssues();
+    }
+
+    function renderCropSelector() {
+      const sel = document.getElementById('activeCropSelect');
+      sel.innerHTML = appState.crops.map(c =>
+        `<option value="${c.id}" ${c.id === appState.activeCropId ? 'selected' : ''}>${esc(c.name)} (${c.acres} ac)</option>`
+      ).join('');
+    }
+
+    function applyFinancialVisibility() {
+      const show = appState.enableFinancials;
+      document.querySelectorAll('.finance-field').forEach(el => {
+        el.classList.toggle('hidden', !show);
+      });
+      document.getElementById('financialKpiContainer').classList.toggle('hidden', !show);
+    }
+
+    /* ==========================================================================
+       6. DASHBOARD RENDERER
+       ========================================================================== */
+    function renderDashboard() {
+      const crop = getActiveCrop();
+      const today = getTodayISO();
+      const das = diffDays(crop.sowingDate, today);
+      const pct = Math.max(0, Math.min(100, Math.round((das / crop.durationDays) * 100)));
+
+      // Determine current phenological stage
+      const sortedMs = [...crop.milestones].sort((a, b) => a.das_start - b.das_start);
+      let currentStage = das < 0 ? 'Pre-Sowing Prep' : 'Maturation / Harvest';
+      for (const m of sortedMs) {
+        if (das >= m.das_start) currentStage = m.stage;
+      }
+
+      const dasLabel = das < 0 ? `Starts in ${Math.abs(das)}d` : `Day ${das}`;
+      const daysLeft = Math.max(0, crop.durationDays - Math.max(0, das));
+
+      document.getElementById('heroContainer').innerHTML = `
+        <div class="card hero-card">
+          <div class="hero-top">
+            <div>
+              <div style="font-size:12px;opacity:0.85;font-weight:700;">${esc(crop.variety || 'Standard')} • ${esc(crop.irrigation)}</div>
+              <div style="font-size:20px;font-weight:900;margin:2px 0;">${esc(currentStage)}</div>
+              <div style="font-size:13px;opacity:0.92;">Sown: <strong>${formatShortDate(crop.sowingDate)}</strong> • ${crop.acres} Acres</div>
+            </div>
+            <div class="das-badge">
+              <div class="das-num">${das < 0 ? 'T-' + Math.abs(das) : das}</div>
+              <div class="das-lbl">${das < 0 ? 'Days to Sow' : 'DAS'}</div>
+            </div>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" style="width:${pct}%"></div>
+          </div>
+          <div class="hero-meta">
+            <span>${dasLabel} of ${crop.durationDays} days (${pct}%)</span>
+            <span>~${daysLeft} days to harvest</span>
+          </div>
+        </div>
+      `;
+
+      // Financial KPIs
+      if (appState.enableFinancials) {
+        const logExpense = crop.logs.reduce((s, l) => s + Number(l.cost || 0), 0);
+        const issueExpense = crop.issues.reduce((s, i) => s + Number(i.cost || 0), 0);
+        const totalExpense = logExpense + issueExpense;
+        const totalRevenue = crop.logs.reduce((s, l) => s + Number(l.revenue || 0), 0);
+        const totalYield = crop.logs.reduce((s, l) => s + Number(l.yieldKg || 0), 0);
+        const net = totalRevenue - totalExpense;
+        const costPerAcre = crop.acres > 0 ? totalExpense / crop.acres : 0;
+
+        document.getElementById('financialKpiContainer').innerHTML = `
+          <div class="kpi-box">
+            <div class="kpi-label">Total Spent</div>
+            <div class="kpi-val">${formatCurrency(totalExpense)}</div>
+            <div class="kpi-sub">${formatCurrency(costPerAcre)} / acre</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">Revenue & Net</div>
+            <div class="kpi-val ${net >= 0 && totalRevenue > 0 ? 'text-green' : ''}">${formatCurrency(totalRevenue)}</div>
+            <div class="kpi-sub">${totalYield > 0 ? totalYield + ' kg • ' : ''}Net: ${formatCurrency(net)}</div>
+          </div>
+        `;
+      }
+
+      // Action Radar (Overdue + Next 7 Days)
+      const radarItems = sortedMs.filter(m => !m.done && m.das_start <= Math.max(0, das) + 7);
+      const radarEl = document.getElementById('actionRadarList');
+      if (radarItems.length === 0) {
+        radarEl.innerHTML = `<div style="font-size:13px;color:var(--text-muted);">No overdue or imminent tasks in the next 7 days.</div>`;
+      } else {
+        radarEl.innerHTML = radarItems.slice(0, 5).map(m => {
+          const targetDate = addDaysISO(crop.sowingDate, m.das_start);
+          const isOverdue = diffDays(targetDate, today) > 0;
+          return `
+            <div class="list-item">
+              <div class="item-top">
+                <div>
+                  <span class="badge ${isOverdue ? 'badge-red' : 'badge-amber'}">
+                    ${isOverdue ? 'OVERDUE' : 'DAS ' + m.das_start} • ${formatShortDate(targetDate)}
+                  </span>
+                  <div class="item-title" style="margin-top:4px;">${esc(m.title)}</div>
+                </div>
+                <button class="btn btn-sm btn-primary" onclick="toggleMilestoneDone('${m.id}')">✓ Done</button>
+              </div>
+              <div class="item-meta">${esc(m.instructions)}</div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Block Grid
+      document.getElementById('blockGrid').innerHTML = crop.blocks.map(b => {
+        const vigorBadge = b.vigor === 'Good' ? 'badge-green' : (b.vigor === 'Moderate' ? 'badge-amber' : 'badge-red');
+        const moistWarn = b.moisture === 'Waterlogged' || b.moisture === 'Dry';
+        return `
+          <div class="block-card" onclick="openBlockModal('${b.id}')">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+              <strong style="font-size:14px;">${esc(b.name)}</strong>
+              <span class="badge ${vigorBadge}">${esc(b.vigor)}</span>
+            </div>
+            <div style="font-size:12px;color:var(--text-muted);">
+              ${b.acres} ac ${b.germ ? '• Germ: <strong>' + b.germ + '%</strong>' : ''}
+            </div>
+            <div style="font-size:12px;margin-top:3px;" class="${moistWarn ? 'text-amber' : ''}">
+              💧 ${esc(b.moisture)}
+            </div>
+            ${b.note ? `<div style="font-size:11px;color:var(--text-muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(b.note)}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+
+      // Active Issues on Dashboard
+      const openIssues = crop.issues.filter(i => i.status !== 'Resolved');
+      document.getElementById('issueNavDot').classList.toggle('hidden', openIssues.length === 0);
+      const dashIssuesEl = document.getElementById('dashboardIssuesList');
+      if (openIssues.length === 0) {
+        dashIssuesEl.innerHTML = `<div style="font-size:13px;color:var(--text-muted);">Zero open pest, disease, or drainage alerts.</div>`;
+      } else {
+        dashIssuesEl.innerHTML = openIssues.slice(0, 3).map(i => `
+          <div class="list-item">
+            <div class="item-top">
+              <div>
+                <span class="badge ${i.severity === 'High' ? 'badge-red' : 'badge-amber'}">${esc(i.severity)} • ${esc(i.type)}</span>
+                <div class="item-title" style="margin-top:4px;">${esc(i.title)}</div>
+              </div>
+              <button class="btn btn-sm btn-outline" onclick="openIssueModal('${i.id}')">Update</button>
+            </div>
+            <div class="item-meta">Blocks: ${esc(i.blocks.join(', '))} ${i.followUp ? '• Recheck: ' + formatShortDate(i.followUp) : ''}</div>
+          </div>
+        `).join('');
+      }
+
+      // Recent Logs
+      const recentLogs = [...crop.logs].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 4);
+      const recentEl = document.getElementById('dashboardRecentLogs');
+      if (recentLogs.length === 0) {
+        recentEl.innerHTML = `<div style="font-size:13px;color:var(--text-muted);">No activities logged yet. Tap <strong>+ Quick Log</strong> when you start tomorrow!</div>`;
+      } else {
+        recentEl.innerHTML = recentLogs.map(l => renderLogItemHTML(l, false)).join('');
+      }
+    }
+
+    /* ==========================================================================
+       7. ROADMAP & MILESTONES
+       ========================================================================== */
+    function setRoadmapFilter(filter, btn) {
+      roadmapFilter = filter;
+      document.querySelectorAll('#roadmapFilterChips .chip').forEach(c => c.classList.remove('active'));
+      btn.classList.add('active');
+      renderRoadmap();
+    }
+
+    function renderRoadmap() {
+      const crop = getActiveCrop();
+      const today = getTodayISO();
+      let items = [...crop.milestones].sort((a, b) => a.das_start - b.das_start);
+
+      if (roadmapFilter === 'pending') items = items.filter(m => !m.done);
+      if (roadmapFilter === 'done') items = items.filter(m => m.done);
+      if (roadmapFilter === 'critical') items = items.filter(m => m.critical);
+
+      const container = document.getElementById('roadmapList');
+      if (items.length === 0) {
+        container.innerHTML = `<div style="font-size:13px;color:var(--text-muted);padding:10px 0;">No milestones match this filter.</div>`;
+        return;
+      }
+
+      container.innerHTML = items.map(m => {
+        const startDate = addDaysISO(crop.sowingDate, m.das_start);
+        const endDate = m.das_end > m.das_start ? addDaysISO(crop.sowingDate, m.das_end) : '';
+        const dasLabel = m.das_end > m.das_start ? `DAS ${m.das_start}–${m.das_end}` : `DAS ${m.das_start}`;
+        const dateLabel = endDate ? `${formatShortDate(startDate)} – ${formatShortDate(endDate)}` : formatShortDate(startDate);
+        const isOverdue = !m.done && diffDays(startDate, today) > 0;
+
+        let statusBadge = `<span class="badge badge-gray">${dasLabel} • ${dateLabel}</span>`;
+        if (m.done) {
+          const variance = m.actualDate ? diffDays(startDate, m.actualDate) : 0;
+          const varStr = variance === 0 ? 'On schedule' : (variance > 0 ? `+${variance}d` : `${variance}d`);
+          statusBadge = `<span class="badge badge-green">✓ Done ${formatShortDate(m.actualDate)} (${varStr})</span>`;
+        } else if (isOverdue) {
+          statusBadge = `<span class="badge badge-red">Overdue • ${dasLabel} (${dateLabel})</span>`;
+        }
+
+        return `
+          <div class="list-item">
+            <div class="item-top">
+              <div style="flex:1;">
+                <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:4px;">
+                  ${statusBadge}
+                  <span class="badge badge-blue">${esc(m.stage)}</span>
+                  ${m.critical ? '<span class="badge badge-amber">Critical</span>' : ''}
+                </div>
+                <div class="item-title" style="${m.done ? 'text-decoration:line-through;opacity:0.75;' : ''}">${esc(m.title)}</div>
+              </div>
+            </div>
+            <div class="item-notes" style="color:var(--text-muted);">${esc(m.instructions)}</div>
+            <div class="btn-row" style="margin-top:8px;">
+              <button class="btn btn-sm ${m.done ? 'btn-outline' : 'btn-primary'}" onclick="toggleMilestoneDone('${m.id}')">
+                ${m.done ? '↩ Undo' : '✓ Mark Done'}
+              </button>
+              <button class="btn btn-sm btn-outline" onclick="logFromMilestone('${m.id}')">+ Log Activity</button>
+              <button class="btn btn-sm btn-outline" onclick="openStageModal('${m.id}')">Edit</button>
+              <button class="btn btn-sm btn-danger" onclick="deleteStage('${m.id}')">✕</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleMilestoneDone(msId) {
+      const crop = getActiveCrop();
+      const ms = crop.milestones.find(m => m.id === msId);
+      if (!ms) return;
+      ms.done = !ms.done;
+      ms.actualDate = ms.done ? getTodayISO() : '';
+      persistState();
+      renderAll();
+    }
+
+    function logFromMilestone(msId) {
+      const crop = getActiveCrop();
+      const ms = crop.milestones.find(m => m.id === msId);
+      openLogModal();
+      if (ms) {
+        document.getElementById('logCategory').value = ms.category || 'Cultural';
+        document.getElementById('logTitle').value = ms.title;
+        document.getElementById('logNotes').value = ms.instructions;
+        updateLogDynamicFields();
+      }
+    }
+
+    /* ==========================================================================
+       8. STAGE EDITOR & GEMINI BLUEPRINT IMPORTER
+       ========================================================================== */
+    function openStageModal(msId = '') {
+      const crop = getActiveCrop();
+      const ms = msId ? crop.milestones.find(m => m.id === msId) : null;
+      document.getElementById('stageModalTitle').textContent = ms ? 'Edit Milestone' : 'Add Milestone Stage';
+      document.getElementById('stageEditId').value = ms ? ms.id : '';
+      document.getElementById('stageDasStart').value = ms ? ms.das_start : 0;
+      document.getElementById('stageDasEnd').value = ms ? ms.das_end : 0;
+      document.getElementById('stageGroup').value = ms ? ms.stage : '';
+      document.getElementById('stageCat').value = ms ? ms.category : 'Cultural';
+      document.getElementById('stageTitle').value = ms ? ms.title : '';
+      document.getElementById('stageInstructions').value = ms ? ms.instructions : '';
+      document.getElementById('stageCritical').checked = ms ? !!ms.critical : false;
+      openModal('stageModal');
+    }
+
+    function saveStageEntry(e) {
+      e.preventDefault();
+      const crop = getActiveCrop();
+      const editId = document.getElementById('stageEditId').value;
+      const start = Number(document.getElementById('stageDasStart').value);
+      const end = Math.max(start, Number(document.getElementById('stageDasEnd').value));
+
+      const payload = {
+        id: editId || 'ms_' + Date.now(),
+        das_start: start,
+        das_end: end,
+        stage: document.getElementById('stageGroup').value.trim(),
+        category: document.getElementById('stageCat').value,
+        title: document.getElementById('stageTitle').value.trim(),
+        instructions: document.getElementById('stageInstructions').value.trim(),
+        critical: document.getElementById('stageCritical').checked,
+        done: false,
+        actualDate: ''
+      };
+
+      if (editId) {
+        const idx = crop.milestones.findIndex(m => m.id === editId);
+        if (idx >= 0) {
+          payload.done = crop.milestones[idx].done;
+          payload.actualDate = crop.milestones[idx].actualDate;
+          crop.milestones[idx] = payload;
+        }
+      } else {
+        crop.milestones.push(payload);
+      }
+
+      persistState();
+      closeModal('stageModal');
+      renderAll();
+    }
+
+    function deleteStage(msId) {
+      if (!confirm('Delete this milestone stage?')) return;
+      const crop = getActiveCrop();
+      crop.milestones = crop.milestones.filter(m => m.id !== msId);
+      persistState();
+      renderAll();
+    }
+
+    function openBlueprintModal() {
+      document.getElementById('blueprintJsonInput').value = '';
+      openModal('blueprintModal');
+    }
+
+    function copyGeminiPrompt() {
+      const promptText = `Generate a complete agronomic crop cultivation schedule in valid JSON format ONLY (no markdown explanation outside JSON) for:
+Crop: [ENTER CROP NAME]
+Variety: [ENTER VARIETY]
+Irrigation Method: [Irrigated / Drip Fertigation / Rainfed]
+Region: Tamil Nadu, India
+
+Use this exact JSON schema:
+{
+  "crop": "Crop Name",
+  "variety": "Variety Name",
+  "duration_days": 90,
+  "stages": [
+    {
+      "das_start": 0,
+      "das_end": 0,
+      "stage": "Growth Stage Name",
+      "category": "Sowing | Irrigation | Fertigation | Fertilizer | Spray | Cultural | Harvest",
+      "title": "Actionable Milestone Title",
+      "instructions": "Exact dose, spacing, irrigation cutoff, and pest/disease watchpoints.",
+      "critical": true
+    }
+  ]
+}`;
+      navigator.clipboard.writeText(promptText).then(() => {
+        alert('Gemini prompt copied! Paste it into Gemini, enter your crop name, and paste the JSON result back here.');
+      }).catch(() => {
+        prompt('Copy this prompt:', promptText);
+      });
+    }
+
+    function loadBlueprintFile(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        document.getElementById('blueprintJsonInput').value = e.target.result;
+      };
+      reader.readAsText(file);
+    }
+
+    function importBlueprintJson() {
+      let raw = document.getElementById('blueprintJsonInput').value.trim();
+      // Strip markdown fences if user copied ```json ... ```
+      raw = raw.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/\s*```$/i, '').trim();
+
+      let parsed;
+      try {
+        parsed = JSON.parse(raw);
+      } catch (err) {
+        alert('Invalid JSON format. Please ensure you copied the complete JSON block from Gemini.');
+        return;
+      }
+
+      if (!parsed || !Array.isArray(parsed.stages) || parsed.stages.length === 0) {
+        alert('JSON must contain a non-empty "stages" array.');
+        return;
+      }
+
+      const normalizedStages = parsed.stages.map((s, idx) => ({
+        id: 'ms_' + Date.now() + '_' + idx,
+        das_start: Number(s.das_start || 0),
+        das_end: Number(s.das_end || s.das_start || 0),
+        stage: String(s.stage || 'Stage ' + (idx + 1)),
+        category: String(s.category || 'Cultural'),
+        title: String(s.title || 'Milestone ' + (idx + 1)),
+        instructions: String(s.instructions || ''),
+        critical: Boolean(s.critical),
+        done: false,
+        actualDate: ''
+      }));
+
+      // Save to reusable template library
+      const newTemplate = {
+        id: 'tpl_' + Date.now(),
+        crop: String(parsed.crop || 'Custom Crop'),
+        variety: String(parsed.variety || 'Standard'),
+        duration_days: Number(parsed.duration_days || 90),
+        stages: normalizedStages
+      };
+      appState.templates.unshift(newTemplate);
+
+      const mode = document.getElementById('blueprintTargetMode').value;
+      const crop = getActiveCrop();
+      if (mode === 'replace') {
+        crop.milestones = normalizedStages;
+        if (parsed.duration_days) crop.durationDays = Number(parsed.duration_days);
+      } else if (mode === 'append') {
+        crop.milestones = crop.milestones.concat(normalizedStages);
+      }
+
+      persistState();
+      closeModal('blueprintModal');
+      renderAll();
+      alert(`Imported ${normalizedStages.length} stages and saved "${newTemplate.crop}" to your reusable Template Library!`);
+    }
+
+    /* ==========================================================================
+       9. FIELD ACTIVITY, FERTIGATION & HARVEST LOGGER
+       ========================================================================== */
+    function renderBlockPills(containerId, selectedBlocks) {
+      const crop = getActiveCrop();
+      const container = document.getElementById(containerId);
+      container.innerHTML = crop.blocks.map(b => {
+        const isSel = selectedBlocks.includes(b.name);
+        return `<div class="block-check-pill ${isSel ? 'selected' : ''}" onclick="this.classList.toggle('selected')">${esc(b.name)}</div>`;
+      }).join('');
+    }
+
+    function getSelectedPills(containerId) {
+      const els = document.querySelectorAll(`#${containerId} .block-check-pill.selected`);
+      return Array.from(els).map(el => el.textContent.trim());
+    }
+
+    function openLogModal(logId = '') {
+      const crop = getActiveCrop();
+      const entry = logId ? crop.logs.find(l => l.id === logId) : null;
+      document.getElementById('logModalTitle').textContent = entry ? 'Edit Activity Log' : 'Log Field Activity';
+      document.getElementById('logEditId').value = entry ? entry.id : '';
+      document.getElementById('logDate').value = entry ? entry.date : getTodayISO();
+      document.getElementById('logCategory').value = entry ? entry.category : 'Irrigation';
+      document.getElementById('logTitle').value = entry ? entry.title : '';
+      document.getElementById('logQty').value = entry ? entry.qty : '';
+      document.getElementById('logExtra').value = entry ? entry.extra : '';
+      document.getElementById('logYieldKg').value = entry ? (entry.yieldKg || '') : '';
+      document.getElementById('logSaleRate').value = entry ? (entry.saleRate || '') : '';
+      document.getElementById('logRevenue').value = entry ? (entry.revenue || '') : '';
+      document.getElementById('logMoisture').value = entry ? (entry.moisture || '') : '';
+      document.getElementById('logCost').value = entry ? (entry.cost || '') : '';
+      document.getElementById('logNotes').value = entry ? (entry.notes || '') : '';
+
+      const defaultBlocks = entry ? entry.blocks : crop.blocks.map(b => b.name);
+      renderBlockPills('logBlockPills', defaultBlocks);
+      updateLogDynamicFields();
+      applyFinancialVisibility();
+      openModal('logModal');
+    }
+
+    function updateLogDynamicFields() {
+      const cat = document.getElementById('logCategory').value;
+      const isHarvest = cat === 'Harvest';
+      document.getElementById('logInputFields').classList.toggle('hidden', isHarvest);
+      document.getElementById('logHarvestFields').classList.toggle('hidden', !isHarvest);
+
+      const qtyLbl = document.getElementById('logQtyLabel');
+      const extraLbl = document.getElementById('logExtraLabel');
+      if (cat === 'Irrigation') {
+        qtyLbl.textContent = 'Duration / Depth';
+        extraLbl.textContent = 'Method (Flood / Drip)';
+      } else if (cat === 'Fertigation' || cat === 'Fertilizer') {
+        qtyLbl.textContent = 'Product & Total Qty (kg/L)';
+        extraLbl.textContent = 'NPK Grade / Rate per Acre';
+      } else if (cat === 'Spray') {
+        qtyLbl.textContent = 'Dose (ml or g / Liter)';
+        extraLbl.textContent = 'Tank Vol (L) & PHI Days';
+      } else {
+        qtyLbl.textContent = 'Quantity / Headcount';
+        extraLbl.textContent = 'Hours / Method';
+      }
+    }
+
+    function calcHarvestRevenue() {
+      const kg = Number(document.getElementById('logYieldKg').value || 0);
+      const rate = Number(document.getElementById('logSaleRate').value || 0);
+      if (kg > 0 && rate > 0) {
+        document.getElementById('logRevenue').value = Math.round(kg * rate);
+      }
+    }
+
+    function saveLogEntry(e) {
+      e.preventDefault();
+      const crop = getActiveCrop();
+      const editId = document.getElementById('logEditId').value;
+      const blocks = getSelectedPills('logBlockPills');
+      if (blocks.length === 0) {
+        alert('Please select at least one block.');
+        return;
+      }
+
+      const moisture = document.getElementById('logMoisture').value;
+      const payload = {
+        id: editId || 'log_' + Date.now(),
+        date: document.getElementById('logDate').value,
+        category: document.getElementById('logCategory').value,
+        blocks,
+        title: document.getElementById('logTitle').value.trim(),
+        qty: document.getElementById('logQty').value.trim(),
+        extra: document.getElementById('logExtra').value.trim(),
+        yieldKg: Number(document.getElementById('logYieldKg').value || 0),
+        saleRate: Number(document.getElementById('logSaleRate').value || 0),
+        revenue: Number(document.getElementById('logRevenue').value || 0),
+        moisture,
+        cost: Number(document.getElementById('logCost').value || 0),
+        notes: document.getElementById('logNotes').value.trim()
+      };
+
+      // Automatically sync block soil moisture if recorded
+      if (moisture) {
+        crop.blocks.forEach(b => {
+          if (blocks.includes(b.name)) b.moisture = moisture;
+        });
+      }
+
+      if (editId) {
+        const idx = crop.logs.findIndex(l => l.id === editId);
+        if (idx >= 0) crop.logs[idx] = payload;
+      } else {
+        crop.logs.push(payload);
+      }
+
+      persistState();
+      closeModal('logModal');
+      renderAll();
+    }
+
+    function renderLogs() {
+      const crop = getActiveCrop();
+      const blockSel = document.getElementById('logFilterBlock');
+      const currentBlockFilter = blockSel.value || 'ALL';
+      blockSel.innerHTML = `<option value="ALL">All Blocks</option>` +
+        crop.blocks.map(b => `<option value="${esc(b.name)}" ${currentBlockFilter === b.name ? 'selected' : ''}>${esc(b.name)}</option>`).join('');
+
+      const catFilter = document.getElementById('logFilterCat').value;
+      let logs = [...crop.logs].sort((a, b) => b.date.localeCompare(a.date));
+      if (currentBlockFilter !== 'ALL') {
+        logs = logs.filter(l => l.blocks.includes(currentBlockFilter));
+      }
+      if (catFilter !== 'ALL') {
+        logs = logs.filter(l => l.category === catFilter);
+      }
+
+      const listEl = document.getElementById('fullLogsList');
+      if (logs.length === 0) {
+        listEl.innerHTML = `<div style="font-size:13px;color:var(--text-muted);padding:10px 0;">No field logs found for this filter.</div>`;
+        return;
+      }
+      listEl.innerHTML = logs.map(l => renderLogItemHTML(l, true)).join('');
+    }
+
+    function renderLogItemHTML(l, showActions) {
+      const crop = getActiveCrop();
+      const das = diffDays(crop.sowingDate, l.date);
+      const showFin = appState.enableFinancials;
+      return `
+        <div class="list-item">
+          <div class="item-top">
+            <div>
+              <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:3px;">
+                <span class="badge badge-green">${esc(l.category)}</span>
+                <span class="badge badge-gray">${formatShortDate(l.date)} (DAS ${das})</span>
+                ${l.moisture ? `<span class="badge ${l.moisture === 'Waterlogged' ? 'badge-red' : 'badge-blue'}">💧 ${esc(l.moisture)}</span>` : ''}
+              </div>
+              <div class="item-title">${esc(l.title)}</div>
+            </div>
+            ${showFin && l.cost > 0 ? `<strong style="font-size:13px;">-${formatCurrency(l.cost)}</strong>` : ''}
+            ${showFin && l.revenue > 0 ? `<strong class="text-green" style="font-size:13px;">+${formatCurrency(l.revenue)}</strong>` : ''}
+          </div>
+          <div class="item-meta">
+            Blocks: ${esc(l.blocks.join(', '))}
+            ${l.qty ? ' • Qty: ' + esc(l.qty) : ''}
+            ${l.extra ? ' • ' + esc(l.extra) : ''}
+            ${l.yieldKg > 0 ? ' • Yield: ' + l.yieldKg + ' kg' : ''}
+          </div>
+          ${l.notes ? `<div class="item-notes">${esc(l.notes)}</div>` : ''}
+          ${showActions ? `
+            <div class="btn-row" style="margin-top:8px;">
+              <button class="btn btn-sm btn-outline" onclick="openLogModal('${l.id}')">Edit</button>
+              <button class="btn btn-sm btn-danger" onclick="deleteLog('${l.id}')">Delete</button>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function deleteLog(logId) {
+      if (!confirm('Delete this activity log?')) return;
+      const crop = getActiveCrop();
+      crop.logs = crop.logs.filter(l => l.id !== logId);
+      persistState();
+      renderAll();
+    }
+
+    /* ==========================================================================
+       10. SCOUTING, DISEASES & REMEDIES
+       ========================================================================== */
+    function setIssueFilter(status, btn) {
+      issueFilter = status;
+      document.querySelectorAll('#tab-issues .chip').forEach(c => c.classList.remove('active'));
+      btn.classList.add('active');
+      renderIssues();
+    }
+
+    function openIssueModal(issueId = '') {
+      const crop = getActiveCrop();
+      const item = issueId ? crop.issues.find(i => i.id === issueId) : null;
+      tempIssuePhotoBase64 = item ? (item.photo || '') : '';
+
+      document.getElementById('issueModalTitle').textContent = item ? 'Update Issue & Remedy' : 'Report Pest / Disease / Issue';
+      document.getElementById('issueEditId').value = item ? item.id : '';
+      document.getElementById('issueDate').value = item ? item.date : getTodayISO();
+      document.getElementById('issueType').value = item ? item.type : 'Disease';
+      document.getElementById('issueSeverity').value = item ? item.severity : 'Medium';
+      document.getElementById('issueStatus').value = item ? item.status : 'Open';
+      document.getElementById('issueTitle').value = item ? item.title : '';
+      document.getElementById('issueRemedy').value = item ? item.remedy : '';
+      document.getElementById('issueFollowUp').value = item ? (item.followUp || '') : '';
+      document.getElementById('issueCost').value = item ? (item.cost || '') : '';
+      document.getElementById('issuePhotoInput').value = '';
+
+      const preview = document.getElementById('issuePhotoPreview');
+      if (tempIssuePhotoBase64) {
+        preview.src = tempIssuePhotoBase64;
+        preview.classList.remove('hidden');
+      } else {
+        preview.classList.add('hidden');
+      }
+
+      renderBlockPills('issueBlockPills', item ? item.blocks : [crop.blocks[0].name]);
+      applyFinancialVisibility();
+      openModal('issueModal');
+    }
+
+    function handleIssuePhoto(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const maxW = 640;
+          const scale = Math.min(1, maxW / img.width);
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          tempIssuePhotoBase64 = canvas.toDataURL('image/jpeg', 0.65);
+          const preview = document.getElementById('issuePhotoPreview');
+          preview.src = tempIssuePhotoBase64;
+          preview.classList.remove('hidden');
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function saveIssueEntry(e) {
+      e.preventDefault();
+      const crop = getActiveCrop();
+      const editId = document.getElementById('issueEditId').value;
+      const blocks = getSelectedPills('issueBlockPills');
+      if (blocks.length === 0) {
+        alert('Select at least one affected block.');
+        return;
+      }
+
+      const payload = {
+        id: editId || 'iss_' + Date.now(),
+        date: document.getElementById('issueDate').value,
+        type: document.getElementById('issueType').value,
+        severity: document.getElementById('issueSeverity').value,
+        status: document.getElementById('issueStatus').value,
+        blocks,
+        title: document.getElementById('issueTitle').value.trim(),
+        remedy: document.getElementById('issueRemedy').value.trim(),
+        followUp: document.getElementById('issueFollowUp').value,
+        cost: Number(document.getElementById('issueCost').value || 0),
+        photo: tempIssuePhotoBase64
+      };
+
+      if (editId) {
+        const idx = crop.issues.findIndex(i => i.id === editId);
+        if (idx >= 0) crop.issues[idx] = payload;
+      } else {
+        crop.issues.push(payload);
+      }
+
+      persistState();
+      closeModal('issueModal');
+      renderAll();
+    }
+
+    function renderIssues() {
+      const crop = getActiveCrop();
+      let items = [...crop.issues].sort((a, b) => b.date.localeCompare(a.date));
+      if (issueFilter !== 'ALL') {
+        items = items.filter(i => i.status === issueFilter);
+      }
+
+      const el = document.getElementById('fullIssuesList');
+      if (items.length === 0) {
+        el.innerHTML = `<div style="font-size:13px;color:var(--text-muted);padding:10px 0;">No scouting issues logged under this filter.</div>`;
+        return;
+      }
+
+      el.innerHTML = items.map(i => {
+        const sevClass = i.severity === 'High' ? 'badge-red' : (i.severity === 'Medium' ? 'badge-amber' : 'badge-blue');
+        const stClass = i.status === 'Resolved' ? 'badge-green' : (i.status === 'Treated' ? 'badge-blue' : 'badge-red');
+        return `
+          <div class="list-item">
+            <div class="item-top">
+              <div>
+                <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:4px;">
+                  <span class="badge ${stClass}">${esc(i.status)}</span>
+                  <span class="badge ${sevClass}">${esc(i.severity)} • ${esc(i.type)}</span>
+                  <span class="badge badge-gray">${formatShortDate(i.date)}</span>
+                </div>
+                <div class="item-title">${esc(i.title)}</div>
+              </div>
+              ${appState.enableFinancials && i.cost > 0 ? `<strong style="font-size:13px;">${formatCurrency(i.cost)}</strong>` : ''}
+            </div>
+            <div class="item-meta">Blocks: ${esc(i.blocks.join(', '))} ${i.followUp ? '• Recheck: ' + formatShortDate(i.followUp) : ''}</div>
+            ${i.remedy ? `<div class="item-notes"><strong>Remedy:</strong> ${esc(i.remedy)}</div>` : ''}
+            ${i.photo ? `<img src="${i.photo}" class="thumb-img" alt="Field issue" />` : ''}
+            <div class="btn-row" style="margin-top:8px;">
+              <button class="btn btn-sm btn-outline" onclick="openIssueModal('${i.id}')">Update / Remedy</button>
+              <button class="btn btn-sm btn-danger" onclick="deleteIssue('${i.id}')">Delete</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function deleteIssue(issueId) {
+      if (!confirm('Delete this issue record?')) return;
+      const crop = getActiveCrop();
+      crop.issues = crop.issues.filter(i => i.id !== issueId);
+      persistState();
+      renderAll();
+    }
+
+    /* ==========================================================================
+       11. BLOCK STATUS & MULTI-CROP MANAGEMENT
+       ========================================================================== */
+    function openBlockModal(blockId) {
+      const crop = getActiveCrop();
+      const blk = crop.blocks.find(b => b.id === blockId);
+      if (!blk) return;
+      document.getElementById('blockModalTitle').textContent = `Update ${blk.name} (${blk.acres} ac)`;
+      document.getElementById('editBlockId').value = blk.id;
+      document.getElementById('blockGerm').value = blk.germ || '';
+      document.getElementById('blockVigor').value = blk.vigor || 'Good';
+      document.getElementById('blockMoisture').value = blk.moisture || 'Optimal';
+      document.getElementById('blockNote').value = blk.note || '';
+      openModal('blockModal');
+    }
+
+    function saveBlockStatus(e) {
+      e.preventDefault();
+      const crop = getActiveCrop();
+      const blk = crop.blocks.find(b => b.id === document.getElementById('editBlockId').value);
+      if (!blk) return;
+      blk.germ = document.getElementById('blockGerm').value;
+      blk.vigor = document.getElementById('blockVigor').value;
+      blk.moisture = document.getElementById('blockMoisture').value;
+      blk.note = document.getElementById('blockNote').value.trim();
+      persistState();
+      closeModal('blockModal');
+      renderAll();
+    }
+
+    function openNewCropModal() {
+      const sel = document.getElementById('newCropTemplate');
+      sel.innerHTML = `<option value="">-- Blank Custom Crop --</option>` +
+        appState.templates.map(t => `<option value="${t.id}">${esc(t.crop)} (${esc(t.variety)} • ${t.duration_days}d)</option>`).join('');
+      document.getElementById('newCropDate').value = getTodayISO();
+      openModal('newCropModal');
+    }
+
+    function prefillFromTemplate() {
+      const tplId = document.getElementById('newCropTemplate').value;
+      const tpl = appState.templates.find(t => t.id === tplId);
+      if (!tpl) return;
+      document.getElementById('newCropName').value = tpl.crop;
+      document.getElementById('newCropVariety').value = tpl.variety;
+      document.getElementById('newCropDuration').value = tpl.duration_days;
+    }
+
+    function createNewCrop(e) {
+      e.preventDefault();
+      const tplId = document.getElementById('newCropTemplate').value;
+      const tpl = appState.templates.find(t => t.id === tplId);
+      const acres = Number(document.getElementById('newCropAcres').value || 1);
+      const numBlocks = Math.max(1, Number(document.getElementById('newCropBlocks').value || 1));
+      const perBlockAcres = Number((acres / numBlocks).toFixed(2));
+
+      const blocks = Array.from({ length: numBlocks }, (_, i) => ({
+        id: 'b_' + Date.now() + '_' + i,
+        name: `Block ${i + 1}`,
+        acres: perBlockAcres,
+        germ: '',
+        vigor: 'Good',
+        moisture: 'Optimal',
+        note: ''
+      }));
+
+      const milestones = tpl ? tpl.stages.map((s, idx) => ({
+        id: 'ms_' + Date.now() + '_' + idx,
+        das_start: s.das_start,
+        das_end: s.das_end,
+        stage: s.stage,
+        category: s.category,
+        title: s.title,
+        instructions: s.instructions,
+        critical: !!s.critical,
+        done: false,
+        actualDate: ''
+      })) : [];
+
+      const newCrop = {
+        id: 'crop_' + Date.now(),
+        name: document.getElementById('newCropName').value.trim(),
+        variety: document.getElementById('newCropVariety').value.trim(),
+        sowingDate: document.getElementById('newCropDate').value,
+        acres,
+        durationDays: Number(document.getElementById('newCropDuration').value || 90),
+        irrigation: document.getElementById('newCropIrrigation').value,
+        blocks,
+        milestones,
+        logs: [],
+        issues: []
+      };
+
+      appState.crops.unshift(newCrop);
+      appState.activeCropId = newCrop.id;
+      persistState();
+      closeModal('newCropModal');
+      renderAll();
+    }
+
+    /* ==========================================================================
+       12. SETTINGS, CSV & JSON BACKUP / RESTORE
+       ========================================================================== */
+    function openSettingsModal() {
+      document.getElementById('settingFinancials').checked = !!appState.enableFinancials;
+      openModal('settingsModal');
+    }
+
+    function toggleFinancialsSetting(enabled) {
+      appState.enableFinancials = enabled;
+      persistState();
+      renderAll();
+    }
+
+    function editCurrentCropDate() {
+      const crop = getActiveCrop();
+      const newDate = prompt('Enter Sowing / Planting Date (YYYY-MM-DD):', crop.sowingDate);
+      if (newDate && /^\d{4}-\d{2}-\d{2}$/.test(newDate)) {
+        crop.sowingDate = newDate;
+        persistState();
+        renderAll();
+      }
+    }
+
+    function deleteCurrentCrop() {
+      if (appState.crops.length <= 1) {
+        alert('You must keep at least one crop batch.');
+        return;
+      }
+      const crop = getActiveCrop();
+      if (!confirm(`Delete "${crop.name}" and all its logs?`)) return;
+      appState.crops = appState.crops.filter(c => c.id !== crop.id);
+      appState.activeCropId = appState.crops[0].id;
+      persistState();
+      closeModal('settingsModal');
+      renderAll();
+    }
+
+    function downloadFile(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function exportFullBackupJSON() {
+      const filename = `FieldPulse_Backup_${getTodayISO()}.json`;
+      downloadFile(filename, JSON.stringify(appState, null, 2), 'application/json');
+    }
+
+    function importFullBackupJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        try {
+          const restored = JSON.parse(e.target.result);
+          if (!restored || !Array.isArray(restored.crops)) throw new Error('Invalid backup');
+          appState = restored;
+          await persistState();
+          closeModal('settingsModal');
+          renderAll();
+          alert('Backup restored successfully!');
+        } catch (err) {
+          alert('Invalid backup file.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function exportActiveCropCSV() {
+      const crop = getActiveCrop();
+      const headers = ['Date', 'DAS', 'Category', 'Blocks', 'Activity', 'Qty', 'Details', 'Soil Moisture', 'Yield (kg)', 'Expense (INR)', 'Revenue (INR)', 'Notes'];
+      const rows = crop.logs.map(l => [
+        l.date,
+        diffDays(crop.sowingDate, l.date),
+        l.category,
+        l.blocks.join(' | '),
+        `"${(l.title || '').replace(/"/g, '""')}"`,
+        `"${(l.qty || '').replace(/"/g, '""')}"`,
+        `"${(l.extra || '').replace(/"/g, '""')}"`,
+        l.moisture || '',
+        l.yieldKg || 0,
+        l.cost || 0,
+        l.revenue || 0,
+        `"${(l.notes || '').replace(/"/g, '""')}"`
+      ].join(','));
+
+      const csv = [headers.join(','), ...rows].join('\n');
+      const safeName = crop.name.replace(/[^a-z0-9]/gi, '_');
+      downloadFile(`${safeName}_Ledger_${getTodayISO()}.csv`, csv, 'text/csv;charset=utf-8;');
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.add('open');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
